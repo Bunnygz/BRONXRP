@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BronxRP - Servidor de FiveM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 20, 40, 0.8)), 
+                        url('https://i.imgur.com/Z3D0pWo.png') center/cover;
+            background-attachment: fixed;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, transparent 0%, rgba(0, 0, 0, 0.4) 100%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #00d4ff;
+            border-radius: 50%;
+            animation: float 15s infinite;
+            box-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff;
+        }
+
+        .particle:nth-child(2n) {
+            background: #0080ff;
+            box-shadow: 0 0 10px #0080ff;
+            animation-duration: 20s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 2rem;
+            animation: logoGlow 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px #00d4ff);
+        }
+
+        @keyframes logoGlow {
+            0%, 100% {
+                filter: drop-shadow(0 0 30px #00d4ff);
+                transform: scale(1);
+            }
+            50% {
+                filter: drop-shadow(0 0 50px #00d4ff) drop-shadow(0 0 80px #0080ff);
+                transform: scale(1.05);
+            }
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #00d4ff 0%, #0080ff 50%, #00d4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .tagline {
+            font-size: 1.5rem;
+            margin-bottom: 3rem;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 4rem;
+        }
+
+        .btn {
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #00d4ff;
+            cursor: pointer;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(0, 212, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff, #0080ff);
+            color: #000;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.8);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #00d4ff;
+        }
+
+        .btn-secondary:hover {
+            background: #00d4ff;
+            color: #000;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.6);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .feature {
+            background: rgba(0, 212, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            padding: 2rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature:hover {
+            transform: translateY(-10px);
+            border-color: #00d4ff;
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.3);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 10px #00d4ff);
+        }
+
+        .feature h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #00d4ff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .feature p {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        /* MODALES */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            animation: fadeInModal 0.3s ease;
+        }
+
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-content {
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 20, 40, 0.95), rgba(0, 0, 0, 0.95));
+            margin: 3% auto;
+            padding: 3rem;
+            border: 2px solid #00d4ff;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.5);
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: #00d4ff;
+            border-radius: 10px;
+        }
+
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #00d4ff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 1;
+        }
+
+        .close:hover {
+            color: #fff;
+            transform: rotate(90deg);
+        }
+
+        .modal-title {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .modal-card {
+            background: rgba(0, 212, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .modal-card:hover {
+            transform: translateY(-5px);
+            border-color: #00d4ff;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .modal-card h3 {
+            color: #00d4ff;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .modal-card li {
+            padding: 0.5rem 0;
+            color: #ccc;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .modal-card li:before {
+            content: "✓ ";
+            color: #00d4ff;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .vehicle-card {
+            background: rgba(0, 212, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .vehicle-card:hover {
+            transform: scale(1.05);
+            border-color: #00d4ff;
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.4);
+        }
+
+        .vehicle-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .vehicle-card h3 {
+            color: #00d4ff;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .vehicle-card .price {
+            font-size: 1.3rem;
+            color: #ffd700;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .vehicle-card ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+        }
+
+        .vehicle-card li {
+            padding: 0.4rem 0;
+            color: #ccc;
+            font-size: 0.95rem;
+        }
+
+        .vehicle-card li:before {
+            content: "🔹 ";
+            margin-right: 8px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .tagline {
+                font-size: 1.2rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 2rem 1rem;
+                margin: 10% auto;
+            }
+
+            .modal-title {
+                font-size: 2rem;
+            }
+
+            .modal-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .close {
+                font-size: 30px;
+                right: 15px;
+                top: 15px;
+            }
+        }
+
+        .animate-in {
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="particles" id="particles"></div>
+        
+        <div class="container animate-in">
+            <img src="https://i.imgur.com/Z3D0pWo.png" class="logo" alt="BronxRP Logo">
+            
+            <h1>BronxRP</h1>
+            <p class="tagline">Tu experiencia de roleplay comienza aquí</p>
+            
+            <div class="cta-buttons">
+                <a href="fivem://connect/TU_IP_AQUI" class="btn btn-primary">
+                    <span>🎮 Conectar Ahora</span>
+                </a>
+                <a href="https://discord.gg/TU_LINK_DISCORD" target="_blank" class="btn btn-secondary">
+                    <span>💬 Discord</span>
+                </a>
+            </div>
+
+            <div class="features">
+                <div class="feature" onclick="openModal('economiaModal')">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Economía Real</h3>
+                    <p>Sistema económico balanceado con trabajos legales e ilegales</p>
+                </div>
+                
+                <div class="feature" onclick="openModal('vehiculosModal')">
+                    <div class="feature-icon">🚗</div>
+                    <h3>Vehículos Custom</h3>
+                    <p>Más de 500 vehículos personalizados y tuning avanzado</p>
+                </div>
+                
+                <div class="feature">
+                    <div class="feature-icon">🏆</div>
+                    <h3>Staff Activo</h3>
+                    <p>Equipo dedicado disponible 24/7 para ayudarte</p>
+                </div>
+
+                <div class="feature" onclick="openModal('reglasModal')">
+                    <div class="feature-icon">📋</div>
+                    <h3>Reglas del Servidor</h3>
+                    <p>Lee y respeta nuestras normas para una mejor experiencia</p>
+                </div>
+                
+                <div class="feature">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Roleplay Serio</h3>
+                    <p>Comunidad comprometida con el mejor roleplay</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Economía -->
+    <div id="economiaModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('economiaModal')">&times;</span>
+            <h2 class="modal-title">💰 Sistema Económico</h2>
+            
+            <div class="modal-grid">
+                <div class="modal-card">
+                    <h3>💼 Trabajos Legales</h3>
+                    <ul>
+                        <li>Policía - $2,500/hora</li>
+                        <li>Médico/EMS - $2,200/hora</li>
+                        <li>Mecánico - $1,800/hora</li>
+                        <li>Taxista - $1,500/hora</li>
+                        <li>Minero - $1,200/hora</li>
+                        <li>Pescador - $1,000/hora</li>
+                        <li>Basurero - $800/hora</li>
+                    </ul>
+                </div>
+
+                <div class="modal-card">
+                    <h3>🔫 Trabajos Ilegales</h3>
+                    <ul>
+                        <li>Robo a tiendas - $50,000-$100,000</li>
+                        <li>Robo a bancos - $150,000-$200,000</li>
+                        <li>Tráfico de drogas - Variable</li>
+                        <li>Contrabando - $10,000-$30,000</li>
+                        <li>Lavado de dinero - 15% comisión</li>
+                        <li>Carreras ilegales - $1,000,000-$2,000,000</li>
+                    </ul>
+                </div>
+
+                <div class="modal-card">
+                    <h3>🏠 Propiedades</h3>
+                    <ul>
+                        <li>Apartamentos - $500,000-$1,000,000</li>
+                        <li>Casas - $2,000,000-$5,000,000</li>
+                        <li>Mansiones - $5M-$10M</li>
+                        <li>Negocios - $40-$60</li>
+                    </ul>
+                </div>
+
+                <div class="modal-card">
+                    <h3>⚖️ Reglas Económicas</h3>
+                    <ul>
+                        <li>No meta-gaming económico</li>
+                        <li>Máximo $50,000 en efectivo</li>
+                        <li>Banco obligatorio para grandes sumas</li>
+                        <li>Impuestos del 10% en transacciones</li>
+                        <li>No duplicación de dinero</li>
+                        <li>Reportar bugs económicos</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Vehículos -->
+    <div id="vehiculosModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('vehiculosModal')">&times;</span>
+            <h2 class="modal-title">🚗 Vehículos VIP Exclusivos</h2>
+            
+            <div class="modal-grid">
+                <div class="vehicle-card">
+                    <div class="vehicle-icon">🏎️</div>
+                    <h3>Paquete Deportivo</h3>
+                    <p class="price">$20 USD / Mes</p>
+                    <ul>
+                        <li>Lamborghini Aventador</li>
+                        <li>Ferrari 488 GTB</li>
+                        <li>Porsche 911 Turbo S</li>
+                        <li>McLaren 720S</li>
+                        <li>Tuning completo incluido</li>
+                        <li>Placas personalizadas</li>
+                    </ul>
+                </div>
+
+                <div class="vehicle-card">
+                    <div class="vehicle-icon">🚙</div>
+                    <h3>Paquete SUV Premium</h3>
+                    <p class="price">$15 USD / Mes</p>
+                    <ul>
+                        <li>Range Rover Sport</li>
+                        <li>BMW X6M</li>
+                        <li>Mercedes G63 AMG</li>
+                        <li>Audi Q8</li>
+                        <li>Blindaje nivel 3</li>
+                        <li>Llantas especiales</li>
+                    </ul>
+                </div>
+
+                <div class="vehicle-card">
+                    <div class="vehicle-icon">🏍️</div>
+                    <h3>Paquete Motos</h3>
+                    <p class="price">$10 USD / Mes</p>
+                    <ul>
+                        <li>Ducati Panigale V4</li>
+                        <li>Kawasaki Ninja H2R</li>
+                        <li>Yamaha R1M</li>
+                        <li>Harley Davidson</li>
+                        <li>Customización completa</li>
+                        <li>Velocidad máxima aumentada</li>
+                    </ul>
+                </div>
+
+                <div class="vehicle-card">
+                    <div class="vehicle-icon">💎</div>
+                    <h3>Paquete Ultimate</h3>
+                    <p class="price">$50 USD / Mes</p>
+                    <ul>
+                        <li>Todos los vehículos anteriores</li>
+                        <li>Bugatti Chiron exclusivo</li>
+                        <li>Helicóptero privado</li>
+                        <li>Yate personalizado</li>
+                        <li>Prioridad en servidor</li>
+                        <li>Rol especial en Discord</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <p style="color: #00d4ff; font-size: 1.2rem; margin-bottom: 1rem;">
+                    💳 Métodos de pago: PayPal, Stripe, Transferencia
+                </p>
+                <a href="https://discord.gg/TU_LINK_DISCORD" target="_blank" class="btn btn-primary">
+                    <span>💰 Comprar Ahora</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Reglas -->
+    <div id="reglasModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('reglasModal')">&times;</span>
+            <h2 class="modal-title">📋 Reglas del Servidor</h2>
+            
+            <div class="modal-grid">
+                <div class="modal-card">
+                    <h3>🎭 Roleplay</h3>
+                    <ul>
+                        <li>Mantén el rol en todo momento</li>
+                        <li>No meta-gaming</li>
+                        <li>No power-gaming</li>
+                        <li>Respeta el rol de los demás</li>
+                        <li>Coherencia en tu personaje</li>
+                        <li>No revenge kill (RK)</li>
+                    </ul>
+                </div>
+
+                <div class="modal-card">
+                    <h3>⚔️ Combate</h3>
+                    <ul>
+                        <li>No RDM (Random Death Match)</li>
+                        <li>No VDM (Vehicle Death Match)</li>
+                        <li>Avisar antes de iniciar rol hostil</li>
+                        <li>Esperar 15 min entre atracos</li>
+                        <li>No campear zonas de spawn</li>
+                        <li>Respetar zonas seguras</li>
+                    </ul>
+                </div>
+
+                <div class="modal-card">
+                    <h3>🚗 Vehículos</h3>
+                    <ul>
+                        <li>Conducir de forma realista</li>
+                        <li>No abusar de la física</li>
+                        <li>Respetar semáforos en ciudad</li>
+                        <li>No robar vehículos sin rol</li>
+                        <li>Reportar bugs de vehículos</li>
+                    </ul>
+                </div>
+
+                <div class="modal-card">
+                    <h3>👥 Convivencia</h3>
+                    <ul>
+                        <li>Respeto entre jugadores</li>
+                        <li>No insultos OOC</li>
+                        <li>No discriminación</li>
+                        <li>Ayudar a nuevos jugadores</li>
+                        <li>Seguir instrucciones del staff</li>
+                        <li>Reportar infracciones</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generar partículas
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Funciones para modales
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+</body>
+</html>
